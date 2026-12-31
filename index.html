@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PERFIL Universitário — 10 Dicas</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- ================= BARRA GLOBAL DE IDIOMA (PT / EN) ================= -->
+    <div class="lang-switcher-bar">
+        <button type="button" id="btn-toggle-lang" class="lang-toggle-btn"
+            data-i18n-title="langToggleTitle" data-i18n-aria="langToggleAria"
+            title="Alternar idioma entre Português e Inglês"
+            aria-label="Alternar idioma do jogo (Português / Inglês)">
+            <span class="lang-option is-active" id="lang-opt-pt">
+                <!-- Bandeira do Brasil (SVG inline para funcionar perfeitamente no Windows) -->
+                <svg class="flag-icon" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true">
+                    <rect width="28" height="20" rx="2.5" fill="#009B3A" />
+                    <polygon points="14,2.2 25.4,10 14,17.8 2.6,10" fill="#FFDF00" />
+                    <circle cx="14" cy="10" r="4.3" fill="#002776" />
+                    <path d="M9.9,9.3 Q14,7.8 18.2,10.6" stroke="#FFFFFF" stroke-width="1.1" fill="none" />
+                </svg>
+                <span>PT</span>
+            </span>
+            <span class="lang-divider" aria-hidden="true">/</span>
+            <span class="lang-option" id="lang-opt-en">
+                <!-- Bandeira do Reino Unido (SVG inline) -->
+                <svg class="flag-icon" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true">
+                    <clipPath id="uk-flag-clip">
+                        <rect width="28" height="20" rx="2.5" />
+                    </clipPath>
+                    <g clip-path="url(#uk-flag-clip)">
+                        <rect width="28" height="20" fill="#012169" />
+                        <path d="M0,0 L28,20 M28,0 L0,20" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M0,0 L28,20 M28,0 L0,20" stroke="#C8102E" stroke-width="1.8" />
+                        <path d="M14,0 L14,20 M0,10 L28,10" stroke="#FFFFFF" stroke-width="6.2" />
+                        <path d="M14,0 L14,20 M0,10 L28,10" stroke="#C8102E" stroke-width="3.6" />
+                    </g>
+                </svg>
+                <span>EN</span>
+            </span>
+        </button>
+    </div>
+
+    <!-- ================= TELA 1: CONFIGURAÇÃO DE JOGADORES ================= -->
+    <div class="app-shell setup-shell" id="setup-screen">
+        <header class="setup-header">
+            <div class="brand">
+                <div class="brand-badge">?</div>
+                <div>
+                    <h1><span data-i18n="brandTitleMain">PERFIL</span> <span class="brand-accent" data-i18n="brandTitleSub">Universitário</span></h1>
+                    <p class="subtitle" id="setup-subtitle">1050 cards • 10 dicas • Atualizado até Dezembro de 2026</p>
+                </div>
+            </div>
+        </header>
+
+        <section class="setup-card">
+            <!-- Banner opcional para continuar partida em andamento -->
+            <div class="resume-box hidden" id="resume-box">
+                <div class="resume-info">
+                    <strong data-i18n="resumeTitle">💾 Partida em andamento encontrada!</strong>
+                    <p id="resume-summary" data-i18n="resumeSubtitleDefault">Retome de onde vocês pararam.</p>
+                </div>
+                <button type="button" id="btn-resume-game" class="btn-action btn-green" data-i18n="btnResumeGame">
+                    ▶ Continuar Partida
+                </button>
+            </div>
+
+            <!-- Formulário: quantidade e nomes dos jogadores -->
+            <div id="setup-form-panel">
+                <div class="setup-intro">
+                    <h2 data-i18n="setupIntroTitle">👥 Quem vai jogar?</h2>
+                    <p data-i18n-html="setupIntroHtml">Escolha quantos jogadores participarão, escreva os nomes e sorteie a ordem. Quem chegar a
+                        <strong>100 pontos</strong> primeiro vence!</p>
+                </div>
+
+                <form id="setup-form" autocomplete="off">
+                    <div class="count-row">
+                        <label for="player-count-input" class="count-label" data-i18n="playerCountLabel">Número de jogadores:</label>
+                        <div class="count-stepper">
+                            <button type="button" id="btn-count-minus" class="stepper-btn" data-i18n-aria="ariaDecreasePlayers" aria-label="Diminuir jogadores">−</button>
+                            <input type="number" id="player-count-input" class="count-input" min="1" max="12" value="2" />
+                            <button type="button" id="btn-count-plus" class="stepper-btn" data-i18n-aria="ariaIncreasePlayers" aria-label="Aumentar jogadores">+</button>
+                        </div>
+                        <div class="quick-counts" id="quick-counts" data-i18n-aria="ariaQuickCounts" aria-label="Atalhos de quantidade">
+                            <button type="button" class="quick-count-btn" data-count="2">2</button>
+                            <button type="button" class="quick-count-btn" data-count="3">3</button>
+                            <button type="button" class="quick-count-btn" data-count="4">4</button>
+                            <button type="button" class="quick-count-btn" data-count="5">5</button>
+                            <button type="button" class="quick-count-btn" data-count="6">6</button>
+                        </div>
+                    </div>
+
+                    <div class="player-names-grid" id="player-names-list">
+                        <!-- Campos gerados dinamicamente -->
+                    </div>
+
+                    <p class="setup-error hidden" id="setup-error" role="alert"></p>
+
+                    <div class="setup-submit-row">
+                        <button type="submit" class="btn-action btn-gold btn-large" data-i18n="btnDrawOrder">
+                            🎲 Sortear Ordem e Começar!
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Revelação da ordem sorteada -->
+            <div class="order-reveal-panel hidden" id="order-reveal-panel">
+                <div class="setup-intro">
+                    <h2 data-i18n="orderRevealTitle">🎲 Ordem Sorteada!</h2>
+                    <p data-i18n="orderRevealDesc">A sequência abaixo será seguida durante toda a partida, alternando a cada dica e palpite:</p>
+                </div>
+
+                <ol class="drawn-order-list" id="drawn-order-list">
+                    <!-- Lista preenchida pelo game.js -->
+                </ol>
+
+                <div class="order-actions">
+                    <button type="button" id="btn-back-setup" class="btn-action btn-cancel" data-i18n="btnBackSetup">
+                        ← Editar Nomes
+                    </button>
+                    <button type="button" id="btn-reshuffle-order" class="btn-action btn-next" data-i18n="btnReshuffleOrder">
+                        🔀 Sortear Novamente
+                    </button>
+                    <button type="button" id="btn-start-match" class="btn-action btn-green btn-large" data-i18n="btnStartMatch">
+                        🚀 Iniciar Partida!
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= TELA 2: JOGO PRINCIPAL ================= -->
+    <div class="app-shell hidden" id="game-screen">
+        <!-- Cabeçalho superior -->
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-badge">?</div>
+                <div>
+                    <h1><span data-i18n="brandTitleMain">PERFIL</span> <span class="brand-accent" data-i18n="brandTitleSub">Universitário</span></h1>
+                    <p class="subtitle" id="deck-subtitle">1050 cards • 10 dicas • Atualizado até Dezembro de 2026</p>
+                </div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="stat-pill stat-turn">
+                    <span class="stat-label" data-i18n="statTurn">Vez de</span>
+                    <strong id="current-player-name">—</strong>
+                </div>
+                <div class="stat-pill stat-pts">
+                    <span class="stat-label" data-i18n="statPoints">Pontos (Meta 100)</span>
+                    <strong id="score-points">0</strong>
+                </div>
+                <div class="stat-pill stat-hits">
+                    <span class="stat-label" data-i18n="statHits">Acertos</span>
+                    <strong id="score-hits">0</strong>
+                </div>
+                <div class="stat-pill stat-misses">
+                    <span class="stat-label" data-i18n="statMisses">Erros</span>
+                    <strong id="score-misses">0</strong>
+                </div>
+                <div class="stat-pill stat-deck">
+                    <span class="stat-label" data-i18n="statDeck">Baralho</span>
+                    <strong id="deck-progress">0 / 1050</strong>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sequência de jogadores (ordem fixa sorteada) -->
+        <section class="turn-order-bar" id="turn-order-bar" data-i18n-aria="ariaTurnOrder" aria-label="Ordem dos jogadores">
+            <!-- Pills dos jogadores renderizados pelo game.js -->
+        </section>
+
+        <!-- Filtro de categorias e controles do baralho -->
+        <nav class="controls-bar" data-i18n-aria="ariaCategories" aria-label="Categorias">
+            <div class="category-filters" id="category-filters">
+                <button class="filter-btn active" data-cat="Todas" id="btn-filter-all">Todas (1050)</button>
+                <button class="filter-btn" data-cat="Pessoa">Pessoa</button>
+                <button class="filter-btn" data-cat="Lugar">Lugar</button>
+                <button class="filter-btn" data-cat="Animal">Animal</button>
+                <button class="filter-btn" data-cat="Objeto">Objeto</button>
+                <button class="filter-btn" data-cat="Filmes e Séries">Filmes e Séries</button>
+                <button class="filter-btn" data-cat="Eventos Históricos">Eventos Históricos</button>
+                <button class="filter-btn" data-cat="Especial">★ Especial</button>
+            </div>
+            <div class="deck-actions">
+                <button id="btn-toggle-music" class="btn-utility" title="Controlar música de fundo (30% volume)">
+                    🔊 Música
+                </button>
+                <button id="btn-next-music" class="btn-utility btn-music-skip" data-i18n-aria="ariaNextMusic" title="Pular para a próxima música" aria-label="Pular para a próxima música">
+                    ⏭
+                </button>
+                <button id="btn-open-ranking" class="btn-utility btn-ranking" data-i18n="btnRanking" data-i18n-title="titleRanking" title="Ver pontuação e classificação atual">
+                    🏆 Ranking
+                </button>
+                <button id="btn-new-game" class="btn-utility" data-i18n="btnNewGame" data-i18n-title="titleNewGame" title="Configurar novos jogadores e iniciar nova partida">
+                    👥 Nova Partida
+                </button>
+                <button id="btn-reset-deck" class="btn-utility" data-i18n="btnResetDeck" data-i18n-title="titleResetDeck" title="Embaralhar novamente todas as cartas">
+                    ↻ Reiniciar Baralho
+                </button>
+            </div>
+        </nav>
+
+        <!-- Área principal do card -->
+        <main class="stage">
+            <article class="perfil-card" id="perfil-card">
+                <!-- Cabeçalho colorido da categoria -->
+                <div class="card-header" id="card-header">
+                    <span class="card-category-tag" id="card-category" data-i18n="cardLoading">CARREGANDO...</span>
+                    <span class="card-meta">
+                        <span id="card-id">#000</span> •
+                        <span id="card-value">Valendo 10 pts</span>
+                    </span>
+                </div>
+
+                <!-- Corpo superior: Card visual com ? + Dica 0 (quando Especial) + Mensagem de status -->
+                <div class="card-hero">
+                    <div class="mystery-box" id="mystery-box" aria-live="polite">
+                        <div class="mystery-inner" id="mystery-inner">
+                            <div class="mystery-qmark" id="mystery-qmark">?</div>
+                            <div class="mystery-label" id="mystery-label" data-i18n="mysteryLabelDefault">Quem ou o que sou eu?</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-info">
+                        <!-- Dica 0 exclusiva da categoria Especial -->
+                        <div class="dica-zero hidden" id="dica-zero">
+                            <span class="dica-zero-badge" data-i18n="dicaZeroBadge">DICA 0 • INICIAL</span>
+                            <strong class="dica-zero-text" id="dica-zero-text">—</strong>
+                        </div>
+
+                        <!-- Instrução dinâmica -->
+                        <div class="turn-banner" id="turn-banner">
+                            Clique em uma das <strong>10 faixas coloridas</strong> abaixo para revelar sua primeira
+                            dica!
+                        </div>
+
+                        <!-- Feedback engraçado de erro ou comemoração de acerto -->
+                        <div class="feedback-banner hidden" id="feedback-banner" role="status" aria-live="assertive">
+                        </div>
+
+                        <!-- Botões de ação (Passar = Vermelho / Chutar = Verde) -->
+                        <div class="action-buttons hidden" id="action-buttons">
+                            <button id="btn-passar" class="btn-action btn-red" data-i18n="btnPass">
+                                ✖ Passar
+                            </button>
+                            <button id="btn-chutar" class="btn-action btn-green" data-i18n="btnGuess">
+                                ✔ Chutar!
+                            </button>
+                        </div>
+
+                        <!-- Botão Próximo Card (quando rodada termina) -->
+                        <div class="next-buttons hidden" id="next-buttons">
+                            <button id="btn-proximo" class="btn-action btn-next" data-i18n="btnNextCard">
+                                ➜ Próximo Card
+                            </button>
+                            <button id="btn-ver-todas" class="btn-utility" data-i18n="btnRevealAll">
+                                Ver todas as dicas
+                            </button>
+                        </div>
+
+                        <!-- Opção secundária para desistir se travar -->
+                        <div class="secondary-actions" id="secondary-actions">
+                            <button id="btn-desistir" class="btn-link" data-i18n="btnGiveUp">Desistir e revelar resposta</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- As 10 faixas coloridas numeradas de 1 a 10 -->
+                <section class="clues-list" id="clues-list" data-i18n-aria="ariaCluesList" aria-label="10 Dicas">
+                    <!-- Renderizado dinamicamente pelo game.js -->
+                </section>
+            </article>
+        </main>
+
+        <footer class="footer-note" data-i18n-html="footerNoteHtml">
+            Dica: toleramos até <strong>1 letra digitada errada</strong>, ignoramos acentos/maiúsculas e aceitamos respostas em <strong>Português ou Inglês</strong>. Primeiro a chegar em <strong>100 pontos</strong> vence!
+        </footer>
+    </div>
+
+    <!-- ================= TELA 3: RANKING FINAL / VITÓRIA (100+ PONTOS) ================= -->
+    <div class="app-shell victory-shell hidden" id="victory-screen">
+        <section class="victory-card">
+            <div class="victory-trophy" aria-hidden="true">🏆</div>
+            <p class="victory-kicker" data-i18n="victoryKicker">FIM DE JOGO • META DE 100 PONTOS ATINGIDA!</p>
+            <h1 class="victory-title">
+                <span class="victory-title-prefix" data-i18n="victoryChampionPrefix">Campeão(ã):</span> <span id="victory-champion-name">—</span>!
+            </h1>
+            <p class="victory-summary" id="victory-summary">—</p>
+
+            <div class="victory-ranking-header">
+                <h2 data-i18n="victoryRankingTitle">📊 RANKING FINAL</h2>
+            </div>
+
+            <ol class="victory-ranking-list" id="victory-ranking-list">
+                <!-- Preenchido dinamicamente pelo game.js -->
+            </ol>
+
+            <div class="victory-actions">
+                <button type="button" id="btn-play-again-same" class="btn-action btn-gold btn-large" data-i18n="btnPlayAgainSame">
+                    🎲 Jogar Novamente (Mesmos Jogadores)
+                </button>
+                <button type="button" id="btn-play-again-new" class="btn-action btn-next btn-large" data-i18n="btnPlayAgainNew">
+                    👥 Nova Partida (Escolher Jogadores)
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= MODAL: RANKING DURANTE A PARTIDA ================= -->
+    <div class="modal-backdrop hidden" id="ranking-modal" role="dialog" aria-modal="true" aria-labelledby="ranking-modal-title">
+        <div class="modal-box ranking-modal-box">
+            <div class="modal-header ranking-modal-header">
+                <span class="modal-qmark">🏆</span>
+                <div class="ranking-title-wrap">
+                    <h2 id="ranking-modal-title" data-i18n="rankingModalTitle">Ranking da Partida</h2>
+                    <p class="modal-sub" data-i18n="rankingModalSub">Quem chegar a 100 pontos primeiro vence o jogo!</p>
+                </div>
+                <button type="button" id="btn-close-ranking-x" class="modal-close-x" data-i18n-aria="ariaCloseRanking" aria-label="Fechar ranking">✕</button>
+            </div>
+
+            <ol class="ranking-list" id="ranking-modal-list">
+                <!-- Preenchido dinamicamente pelo game.js -->
+            </ol>
+
+            <div class="modal-actions ranking-modal-actions">
+                <button type="button" id="btn-close-ranking" class="btn-action btn-next" data-i18n="btnBackToGame">
+                    ← Voltar ao Jogo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: DIGITAR O CHUTE ================= -->
+    <div class="modal-backdrop hidden" id="guess-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-qmark">?</span>
+                <div>
+                    <h2 id="modal-title" data-i18n="guessModalTitleDefault">Hora do Chute!</h2>
+                    <p class="modal-sub" id="modal-category-hint" data-i18n="guessHintDefault">Digite a resposta do card abaixo:</p>
+                </div>
+            </div>
+
+            <form id="guess-form" autocomplete="off">
+                <input type="text" id="guess-input" class="guess-input"
+                    data-i18n-placeholder="guessPlaceholder"
+                    placeholder="Digite sua resposta aqui (PT ou EN)..."
+                    maxlength="100" required />
+                <p class="modal-tip" data-i18n="guessTip">Pode digitar em Português ou Inglês, sem acento — aceitamos até 1 letrinha errada 😉</p>
+
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancel-guess" class="btn-action btn-cancel" data-i18n="btnCancelGuess">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-confirm-guess" class="btn-action btn-green" data-i18n="btnConfirmGuess">
+                        ✔ Confirmar Chute
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dicionário de Internacionalização (PT / EN) -->
+    <script src="dados/i18n.js"></script>
+
+    <!-- Carregamento offline dos 7 bancos de cartas em Português (1.050 cards no total) -->
+    <script src="dados/pessoas.js"></script>
+    <script src="dados/lugares.js"></script>
+    <script src="dados/animais.js"></script>
+    <script src="dados/objetos.js"></script>
+    <script src="dados/filmes_series.js"></script>
+    <script src="dados/eventos_historicos.js"></script>
+    <script src="dados/especial.js"></script>
+
+    <!-- Carregamento offline das traduções em Inglês (1.050 cards no total) -->
+    <script src="dados/en/pessoas.js"></script>
+    <script src="dados/en/lugares.js"></script>
+    <script src="dados/en/animais.js"></script>
+    <script src="dados/en/objetos.js"></script>
+    <script src="dados/en/filmes_series.js"></script>
+    <script src="dados/en/eventos_historicos.js"></script>
+    <script src="dados/en/especial.js"></script>
+
+    <script src="dados/musicas.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
